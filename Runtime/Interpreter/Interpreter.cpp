@@ -1,4 +1,6 @@
 #include "./Interpreter.hpp"
+#include "Value.hpp"
+#include "../../parser.tab.h"
 
 Value Interpreter::visitLiteralExpr(const LiteralExpr *expr)
 {
@@ -17,18 +19,44 @@ Value Interpreter::visitBinaryExpr(const BinaryExpr *expr)
     switch (expr->op)
     {
     case '+':
-        auto l = std::get_if<double>(&left);
-        auto r = std::get_if<double>(&right);
-
-        if (l && r)
-            return *l + *r;
-
-        throw std::runtime_error("Invalid operands for +");
+        return add(left, right);
+    case '-':
+        return subtract(left, right);
+    case '*':
+        return multiply(left, right);
+    case '/':
+        return divide(left, right);
+    case OR:
+        return logical_or(left, right);
+    case AND:
+        return logical_and(left, right);
+    case '<':
+    case '>':
+    case LEQ:
+    case GEQ:
+    case EQ:
+    case NEQ:
+        return cmp(left, right, expr->op);
+    case '|':
+        return bit_or(left, right);
+    case '^':
+        return bit_xor(left, right);
+    case '&':
+        return bit_and(left, right);
+    case SL:
+    case SR:
+        return shift(left, right, expr->op);
+    case POW:
+        return power(left, right);
+    case '%':
+        return modulo(left, right);
     }
 };
 
 // TODO: Need to implement all these for runtime
-Value visitUnaryExpr(const UnaryExpr *);
+Value Interpreter::visitUnaryExpr(const UnaryExpr *)
+{
+}
 Value visitVariableExpr(const VariableExpr *);
 Value visitCallExpr(const CallExpr *);
 Value visitArrayExpr(const ArrayExpr *);
