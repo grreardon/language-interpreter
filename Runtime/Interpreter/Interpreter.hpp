@@ -3,9 +3,12 @@
 #include "../../AST/Expr/Expr.hpp"
 #include "../../AST/Stmt/Statement.hpp"
 #include "../../AST/Value/Value.hpp"
+#include "../Environment/Environment.hpp"
 
 class Interpreter : public StmtVisitor, public ExprVisitor
 {
+    std::shared_ptr<Environment> env = std::make_shared<Environment>();
+
 public:
     Value evaluate(const Expr *expr)
     {

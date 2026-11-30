@@ -1,5 +1,5 @@
 #include "./Interpreter.hpp"
-#include "Value.hpp"
+#include "../../AST/Value/Value.hpp"
 #include "../../parser.tab.h"
 
 Value Interpreter::visitLiteralExpr(const LiteralExpr *expr)
@@ -10,6 +10,8 @@ Value Interpreter::visitLiteralExpr(const LiteralExpr *expr)
             return x;
         },
         expr->value);
+
+    return result;
 }
 Value Interpreter::visitBinaryExpr(const BinaryExpr *expr)
 {
@@ -54,8 +56,17 @@ Value Interpreter::visitBinaryExpr(const BinaryExpr *expr)
 };
 
 // TODO: Need to implement all these for runtime
-Value Interpreter::visitUnaryExpr(const UnaryExpr *)
+Value Interpreter::visitUnaryExpr(const UnaryExpr *expr)
 {
+    Value val = evaluate(expr->expr.get());
+    switch (expr->op)
+    {
+    case '!':
+
+    case '~':
+
+    case '-':
+    }
 }
 Value visitVariableExpr(const VariableExpr *);
 Value visitCallExpr(const CallExpr *);

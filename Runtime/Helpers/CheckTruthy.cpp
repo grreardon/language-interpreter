@@ -1,7 +1,7 @@
 #include "./CheckTruthy.hpp"
 
 // TODO: Need to do for arr after implemented
-bool checkTruthy(Value &val)
+bool checkTruthy(const Value &val)
 {
     if (auto l = std::get_if<double>(&val))
     {
