@@ -1,6 +1,6 @@
 # Interpreter (In Progress)
 
-A C-like scripting language and its interpreter, written from scratch in C++17
+A C-like scripting language and its interpreter, written from scratch in C++20
 with Flex and Bison.
 
 ```js
@@ -41,7 +41,7 @@ The runtime is in progress of being built.
 
 ## Build
 
-Bison 3.6+, Flex, and a C++17 compiler. macOS ships Bison 2.3, which is too old:
+Bison 3.6+, Flex, and a C++20 compiler. macOS ships Bison 2.3, which is too old:
 
 ```bash
 brew install bison
@@ -51,7 +51,7 @@ export PATH="$(brew --prefix bison)/bin:$PATH"
 ```bash
 bison -d -v parser.y
 flex lexer.l
-clang++ -std=c++17 -x c++ -o interpreter \
+clang++ -std=c++20 -x c++ -o interpreter \
     parser.tab.c lex.yy.c \
     AST/Expr/Expr.cpp AST/Stmt/Statement.cpp AST/ASTPrinter/ASTPrinter.cpp
 ```

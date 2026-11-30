@@ -2,5 +2,6 @@
   //stops my std:: from being formatted wrong
   "[bison]": {
     "editor.formatOnSave": false
-  }
+  },
+  "C_Cpp.default.cppStandard": "c++20"
 }
