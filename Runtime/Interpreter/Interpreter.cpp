@@ -68,7 +68,10 @@ Value Interpreter::visitUnaryExpr(const UnaryExpr *expr)
     case '-':
     }
 }
-Value visitVariableExpr(const VariableExpr *);
+Value Interpreter::visitVariableExpr(const VariableExpr *expr)
+{
+    return this->env->get(expr->name);
+}
 Value visitCallExpr(const CallExpr *);
 Value visitArrayExpr(const ArrayExpr *);
 Value visitIndexExpr(const IndexExpr *);

@@ -1,25 +1,37 @@
 #include "./Environment.hpp"
+#include <stdexcept>
 
-void Environment::define(std::string name, const Value &value)
+Environment::Environment(std::shared_ptr<Environment> parent) : parent(std::move(parent)) {}
+
+void Environment::define(const std::string &name, const Value &value)
 {
     if (this->values.contains(name))
-        throw std::runtime_error("This variable already has an assignment.");
+        throw std::runtime_error("Variable '" + name + "' is already defined in this scope");
 
     this->values.insert({name, value});
 }
 
-const Value &Environment::get(std::string name)
+const Value &Environment::get(const std::string &name) const
 {
-    if (!this->values.contains(name))
-        throw std::runtime_error("Undefined variable");
+    if (auto it = this->values.find(name); it != this->values.end())
+        return it->second;
 
-    return this->values.at(name);
+    if (this->parent)
+        return this->parent->get(name);
+
+    throw std::runtime_error("Undefined variable '" + name + "'");
 }
 
-void Environment::assign(std::string name, const Value &value)
+void Environment::assign(const std::string &name, const Value &value)
 {
-    if (!this->values.contains(name))
-        throw std::runtime_error("This variable has not been assigned yet");
+    if (auto it = this->values.find(name); it != this->values.end())
+    {
+        it->second = value;
+        return;
+    }
 
-    this->values[name] = value;
+    if (!this->parent)
+        throw std::runtime_error("Undefined variable '" + name + "'");
+
+    this->parent->assign(name, value);
 }
