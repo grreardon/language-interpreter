@@ -1,0 +1,32 @@
+// a function sees the scope it was defined in, not its caller's
+let who = "global";
+func show() { return who; }
+func caller() { let who = "local"; return show(); }
+print(caller());
+
+// closures keep their defining scope alive, and each call gets a fresh one
+func makeCounter() {
+    let count = 0;
+    func next() { count += 1; return count; }
+    return next;
+}
+let a = makeCounter();
+let b = makeCounter();
+a();
+a();
+print(a(), b());
+
+// closures capture parameters
+func adder(n) {
+    func add(v) { return v + n; }
+    return add;
+}
+let addTen = adder(10);
+print(addTen(5), adder(1)(1));
+
+// functions can change outer variables
+let total = 0;
+func record(v) { total += v; }
+record(4);
+record(6);
+print(total);

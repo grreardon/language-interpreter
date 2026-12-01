@@ -1,0 +1,50 @@
+// else-if chains
+func classify(n) {
+    if (n < 0) {
+        return "negative";
+    } else if (n == 0) {
+        return "zero";
+    } else {
+        return "positive";
+    }
+}
+print(classify(-5), classify(0), classify(5));
+
+// while with break and continue: sum the odd numbers below 10
+let n = 0;
+let sum = 0;
+while (true) {
+    n += 1;
+    if (n >= 10) { break; }
+    if (n % 2 == 0) { continue; }
+    sum += n;
+}
+print(sum);
+
+// continue in a for loop still runs the update
+for (let i = 0; i < 5; i += 1) {
+    if (i == 2) { continue; }
+    print(i);
+}
+
+// break only leaves the innermost loop
+for (let a = 0; a < 3; a += 1) {
+    for (let b = 0; b < 3; b += 1) {
+        if (b == 1) { break; }
+        print(a, b);
+    }
+}
+
+// every part of a for header is optional
+let k = 0;
+for (;;) {
+    k += 1;
+    if (k == 3) { break; }
+}
+print(k);
+
+// truthiness: 0, "", false are falsy
+if (0) { print("bad"); } else { print("0 is falsy"); }
+if ("") { print("bad"); } else { print("empty string is falsy"); }
+if ("a") { print("non-empty string is truthy"); }
+if (-1) { print("non-zero is truthy"); }

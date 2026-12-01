@@ -1,0 +1,29 @@
+// A small real program: count the primes below 30, then FizzBuzz to 15
+func isPrime(n) {
+    if (n < 2) { return false; }
+    for (let d = 2; d * d <= n; d += 1) {
+        if (n % d == 0) { return false; }
+    }
+    return true;
+}
+
+let count = 0;
+let largest = 0;
+for (let n = 0; n < 30; n += 1) {
+    if (!isPrime(n)) { continue; }
+    count += 1;
+    largest = n;
+}
+print(count, "primes below 30, largest is", largest);
+
+for (let i = 1; i <= 15; i += 1) {
+    if (i % 15 == 0) {
+        print("FizzBuzz");
+    } else if (i % 3 == 0) {
+        print("Fizz");
+    } else if (i % 5 == 0) {
+        print("Buzz");
+    } else {
+        print(i);
+    }
+}

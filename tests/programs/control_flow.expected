@@ -1,0 +1,14 @@
+negative zero positive
+25
+0
+1
+3
+4
+0 0
+1 0
+2 0
+3
+0 is falsy
+empty string is falsy
+non-empty string is truthy
+non-zero is truthy

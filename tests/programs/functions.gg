@@ -1,0 +1,45 @@
+// recursion
+func factorial(n) {
+    if (n <= 1) { return 1; }
+    return n * factorial(n - 1);
+}
+print(factorial(5), factorial(10));
+
+func fib(n) {
+    if (n < 2) { return n; }
+    return fib(n - 1) + fib(n - 2);
+}
+print(fib(15));
+
+// mutual recursion
+func isEven(n) { if (n == 0) { return true; } return isOdd(n - 1); }
+func isOdd(n) { if (n == 0) { return false; } return isEven(n - 1); }
+print(isEven(10), isOdd(10));
+
+// no return gives nil, bare return gives nil
+func nothing() { }
+func bare() { return; }
+print(nothing(), bare());
+
+// arguments are passed by value
+func bump(v) { v += 1; return v; }
+let original = 10;
+print(bump(original), original);
+
+// return unwinds out of nested loops and blocks
+func firstMultiple(of, above) {
+    for (let i = above; ; i += 1) {
+        while (true) {
+            if (i % of == 0) { return i; }
+            break;
+        }
+    }
+}
+print(firstMultiple(7, 30));
+
+// functions are values
+func twice(f, v) { return f(f(v)); }
+func addThree(v) { return v + 3; }
+print(twice(addThree, 1));
+let alias = addThree;
+print(alias(1), alias == addThree, alias);

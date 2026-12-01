@@ -1,0 +1,22 @@
+// Blocks create scopes, inner lets shadow, assignment reaches outward
+let x = 1;
+{
+    print(x);
+    x = 2;
+    let x = 10;
+    print(x);
+    {
+        x = 11;
+    }
+    print(x);
+}
+print(x);
+
+// Loop variables do not leak, so two loops can reuse a name
+for (let i = 0; i < 2; i += 1) { }
+for (let i = 5; i < 7; i += 1) { print(i); }
+
+// if and while bodies get their own scope
+if (true) { let hidden = 1; }
+let hidden = "outer";
+print(hidden);

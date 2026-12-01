@@ -1,0 +1,2 @@
+func f() { break; }
+while (true) { f(); }

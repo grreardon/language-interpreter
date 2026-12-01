@@ -1,0 +1,38 @@
+// precedence and associativity
+print(2 + 3 * 4, (2 + 3) * 4, 10 - 4 - 3, 20 / 4 / 5);
+print(2 ** 3 ** 2, -2 ** 2, (-2) ** 2, 2 ** -1);
+print(7 % 3, 7.5 % 2, 1 + 2 * 3 % 4);
+
+// comparison and equality
+print(1 < 2, 2 <= 2, 3 > 4, 4 >= 5, 1 == 1, 1 != 1);
+print("apple" < "banana", "a" == "a", 'a' < 'b', 1 == "1", true == true);
+
+// logic, with short-circuiting
+func loud() { print("evaluated"); return true; }
+print(false && loud());
+print(true || loud());
+print(true && loud());
+print(!true, !0, !"", !"text", !!5);
+
+// bitwise
+print(5 & 3, 5 | 3, 5 ^ 3, ~5, 1 << 4, 256 >> 2, (5 & 3) | (8 ^ 2));
+
+// unary minus
+print(-5, --5, -(2 + 3), -0.5);
+
+// compound assignment
+let v = 10;
+v += 5;
+v -= 3;
+v *= 2;
+v /= 4;
+v %= 4;
+print(v);
+
+// strings and chars
+let s = "ab";
+s += "cd";
+print(s + "!", 'x', "tab\there");
+
+// number formatting
+print(3, 3.0, 2.5, 1 / 4, 10 / 2, 1000000 * 1000000);
