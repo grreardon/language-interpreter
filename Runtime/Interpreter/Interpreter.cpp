@@ -159,7 +159,11 @@ void Interpreter::visitWhileStmt(const WhileStmt *stmt)
         {
             execute(stmt->body.get());
         }
-        catch (const BreakStmt &)
+        catch (const BreakSignal &)
+        {
+            break;
+        }
+        catch (const ContinueSignal &)
         {
         }
     }
@@ -178,7 +182,17 @@ void Interpreter::visitForStmt(const ForStmt *stmt)
         while (checkTruthy(conditional != nullptr ? evaluate(conditional) : true))
         {
             Stmt *update = stmt->update.get();
-            execute(stmt->body.get());
+            try
+            {
+                execute(stmt->body.get());
+            }
+            catch (const BreakSignal &)
+            {
+                break;
+            }
+            catch (const ContinueSignal &)
+            {
+            }
             if (update != nullptr)
                 execute(update);
         }
@@ -191,14 +205,20 @@ void Interpreter::visitForStmt(const ForStmt *stmt)
     }
 }
 void visitFunctionStmt(const FunctionStmt *);
-void visitReturnStmt(const ReturnStmt *)
+void Interpreter::visitReturnStmt(const ReturnStmt *stmt)
 {
+    ReturnSignal signal;
+    Expr *return_value = stmt->return_value.get();
+    if (return_value != nullptr)
+        signal.val = evaluate(return_value);
+
+    throw signal;
 }
-void visitBreakStmt(const BreakStmt *)
+void Interpreter::visitBreakStmt(const BreakStmt *)
 {
     throw BreakSignal{};
 }
-void visitContinueStmt(const ContinueStmt *)
+void Interpreter::visitContinueStmt(const ContinueStmt *)
 {
     throw ContinueSignal{};
 }
