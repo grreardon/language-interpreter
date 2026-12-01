@@ -23,5 +23,10 @@ bool checkTruthy(const Value &val)
         return false;
     }
 
+    if (auto l = std::get_if<char>(&val))
+    {
+        return *l != '\0';
+    }
+
     throw std::runtime_error("Invalid type for comparison");
 }

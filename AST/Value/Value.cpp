@@ -7,7 +7,7 @@
 #include <stdexcept>
 #include <type_traits>
 
-bool above_limits(double l, double r)
+bool above_limits(double l, double r = 0)
 {
     return (l < std::numeric_limits<int>::min() ||
             l > std::numeric_limits<int>::max() ||
@@ -269,4 +269,32 @@ Value modulo(const Value &left, const Value &right)
     }
 
     throw std::runtime_error("Invalid types for modulo");
+}
+
+Value negate(const Value &val)
+{
+    if (auto v = std::get_if<double>(&val))
+    {
+        return -*v;
+    }
+    throw std::runtime_error("Can't negate a non-number");
+}
+Value logical_not(const Value &val)
+{
+    return !checkTruthy(val);
+}
+Value bitwise_not(const Value &val)
+{
+    if (auto v = std::get_if<double>(&val))
+    {
+        if (std::isfinite(*v) && std::trunc(*v) == *v)
+        {
+            if (above_limits(*v))
+                throw std::runtime_error("Integer out of range");
+
+            return static_cast<double>(~static_cast<int>(*v));
+        }
+        throw std::runtime_error("Bitwise operations require whole numbers");
+    }
+    throw std::runtime_error("Bitwise operations must be on integers");
 }

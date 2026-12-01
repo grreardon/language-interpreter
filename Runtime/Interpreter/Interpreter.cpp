@@ -1,7 +1,7 @@
 #include "./Interpreter.hpp"
 #include "../../AST/Value/Value.hpp"
 #include "../../parser.tab.h"
-
+#include "../Helpers/CheckTruthy.hpp"
 Value Interpreter::visitLiteralExpr(const LiteralExpr *expr)
 {
     Value result = std::visit(
@@ -16,6 +16,10 @@ Value Interpreter::visitLiteralExpr(const LiteralExpr *expr)
 Value Interpreter::visitBinaryExpr(const BinaryExpr *expr)
 {
     Value left = evaluate(expr->left.get());
+    if (expr->op == OR && checkTruthy(left))
+        return true;
+    if (expr->op == AND && !checkTruthy(left))
+        return false;
     Value right = evaluate(expr->right.get());
 
     switch (expr->op)
@@ -53,20 +57,22 @@ Value Interpreter::visitBinaryExpr(const BinaryExpr *expr)
     case '%':
         return modulo(left, right);
     }
+    throw std::runtime_error("Unknown binary operator");
 };
 
-// TODO: Need to implement all these for runtime
 Value Interpreter::visitUnaryExpr(const UnaryExpr *expr)
 {
     Value val = evaluate(expr->expr.get());
     switch (expr->op)
     {
     case '!':
-
+        return logical_not(val);
     case '~':
-
+        return bitwise_not(val);
     case '-':
+        return negate(val);
     }
+    throw std::runtime_error("Invalid Unary expr");
 }
 Value Interpreter::visitVariableExpr(const VariableExpr *expr)
 {
@@ -76,10 +82,63 @@ Value visitCallExpr(const CallExpr *);
 Value visitArrayExpr(const ArrayExpr *);
 Value visitIndexExpr(const IndexExpr *);
 Value visitMemberExpr(const MemberExpr *);
-void visitLetStmt(const LetStmt *);
-void visitAssignmentStmt(const AssignmentStmt *);
-void visitExprStmt(const ExprStmt *);
-void visitBlockStmt(const BlockStmt *);
+void Interpreter::visitLetStmt(const LetStmt *stmt)
+{
+    Value val = evaluate(stmt->value.get());
+
+    this->env->define(stmt->identifier, val);
+}
+void Interpreter::visitAssignmentStmt(const AssignmentStmt *stmt)
+{
+    Value val = evaluate(stmt->value.get());
+
+    if (auto var = dynamic_cast<const VariableExpr *>(stmt->target.get()))
+    {
+        switch (stmt->op)
+        {
+        case PLUSEQUAL:
+            val = add(this->env->get(var->name), val);
+            break;
+        case MINUSEQUAL:
+            val = subtract(this->env->get(var->name), val);
+            break;
+        case MULTEQUAL:
+            val = multiply(this->env->get(var->name), val);
+            break;
+        case DIVEQUAL:
+            val = divide(this->env->get(var->name), val);
+            break;
+        case MODEQUAL:
+            val = modulo(this->env->get(var->name), val);
+            break;
+        }
+        this->env->assign(var->name, val);
+        return;
+    }
+    throw std::runtime_error("Invalid assignment target");
+}
+void Interpreter::visitExprStmt(const ExprStmt *expr)
+{
+    evaluate(expr->expression.get());
+}
+void Interpreter::visitBlockStmt(const BlockStmt *stmt)
+{
+    auto prev = env;
+    env = std::make_shared<Environment>(prev);
+    try
+    {
+        for (auto &s : stmt->statements)
+        {
+            execute(s.get());
+        }
+    }
+    catch (...)
+    {
+        env = prev;
+        throw;
+    }
+    env = prev;
+}
 void visitIfStmt(const IfStmt *);
 void visitWhileStmt(const WhileStmt *);
 void visitForStmt(const ForStmt *);

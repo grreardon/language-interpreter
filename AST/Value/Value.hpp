@@ -18,3 +18,6 @@ Value bit_and(const Value &left, const Value &right);
 Value shift(const Value &left, const Value &right, int op);
 Value power(const Value &left, const Value &right);
 Value modulo(const Value &left, const Value &right);
+Value negate(const Value &val);
+Value logical_not(const Value &val);
+Value bitwise_not(const Value &val);
