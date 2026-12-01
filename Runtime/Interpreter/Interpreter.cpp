@@ -2,6 +2,7 @@
 #include "../../AST/Value/Value.hpp"
 #include "../../parser.tab.h"
 #include "../Helpers/CheckTruthy.hpp"
+#include "../Signals/Signals.hpp"
 Value Interpreter::visitLiteralExpr(const LiteralExpr *expr)
 {
     Value result = std::visit(
@@ -139,10 +140,65 @@ void Interpreter::visitBlockStmt(const BlockStmt *stmt)
     }
     env = prev;
 }
-void visitIfStmt(const IfStmt *);
-void visitWhileStmt(const WhileStmt *);
-void visitForStmt(const ForStmt *);
+void Interpreter::visitIfStmt(const IfStmt *stmt)
+{
+    if (checkTruthy(evaluate(stmt->condition.get())))
+    {
+        execute(stmt->thenBranch.get());
+    }
+    else if (stmt->elseBranch != nullptr)
+    {
+        execute(stmt->elseBranch.get());
+    }
+}
+void Interpreter::visitWhileStmt(const WhileStmt *stmt)
+{
+    while (checkTruthy(evaluate(stmt->expr.get())))
+    {
+        try
+        {
+            execute(stmt->body.get());
+        }
+        catch (const BreakStmt &)
+        {
+        }
+    }
+}
+void Interpreter::visitForStmt(const ForStmt *stmt)
+{
+    auto prev = env;
+    env = std::make_shared<Environment>(env);
+    try
+    {
+        Stmt *init = stmt->init.get();
+        if (init != nullptr)
+            execute(init);
+
+        Expr *conditional = stmt->expr.get();
+        while (checkTruthy(conditional != nullptr ? evaluate(conditional) : true))
+        {
+            Stmt *update = stmt->update.get();
+            execute(stmt->body.get());
+            if (update != nullptr)
+                execute(update);
+        }
+        env = prev;
+    }
+    catch (...)
+    {
+        env = prev;
+        throw;
+    }
+}
 void visitFunctionStmt(const FunctionStmt *);
-void visitReturnStmt(const ReturnStmt *);
-void visitBreakStmt(const BreakStmt *);
-void visitContinueStmt(const ContinueStmt *);
+void visitReturnStmt(const ReturnStmt *)
+{
+}
+void visitBreakStmt(const BreakStmt *)
+{
+    throw BreakSignal{};
+}
+void visitContinueStmt(const ContinueStmt *)
+{
+    throw ContinueSignal{};
+}
