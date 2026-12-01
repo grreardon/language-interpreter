@@ -1,10 +1,19 @@
 #pragma once
 
+#include <memory>
 #include <variant>
 #include <vector>
 #include <string>
-// TODO: have value for arr and func too
-using Value = std::variant<std::monostate, std::string, char, double, bool>;
+// TODO: have value for arr too
+
+class Environment;
+class FunctionStmt;
+struct FuncEnv
+{
+    const FunctionStmt *stmt;
+    std::shared_ptr<Environment> env;
+};
+using Value = std::variant<std::monostate, std::string, char, double, bool, std::shared_ptr<FuncEnv>>;
 Value add(const Value &left, const Value &right);
 Value subtract(const Value &left, const Value &right);
 Value multiply(const Value &left, const Value &right);
