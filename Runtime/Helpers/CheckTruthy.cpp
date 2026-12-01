@@ -28,5 +28,10 @@ bool checkTruthy(const Value &val)
         return *l != '\0';
     }
 
+    if (auto l = std::get_if<std::shared_ptr<FuncEnv>>(&val))
+    {
+        return true;
+    }
+
     throw std::runtime_error("Invalid type for comparison");
 }

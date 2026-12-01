@@ -79,7 +79,65 @@ Value Interpreter::visitVariableExpr(const VariableExpr *expr)
 {
     return this->env->get(expr->name);
 }
-Value visitCallExpr(const CallExpr *);
+Value Interpreter::visitCallExpr(const CallExpr *expr)
+{
+    Value callee = evaluate(expr->callee.get());
+    if (auto v = std::get_if<std::shared_ptr<FuncEnv>>(&callee))
+    {
+        const FuncEnv &func = **v;
+        const auto &params = func.stmt->params;
+        std::vector<Value> args;
+        for (auto &e : expr->arguments)
+        {
+            args.push_back(evaluate(e.get()));
+        }
+        auto call_env = std::make_shared<Environment>(func.env);
+        if (params.size() != args.size())
+            throw std::runtime_error("Function '" + func.stmt->name + "' expects " +
+                                     std::to_string(params.size()) + " arguments but got " +
+                                     std::to_string(args.size()));
+        for (size_t i = 0; i < params.size(); i++)
+        {
+            call_env->define(params[i], args[i]);
+        }
+        auto prev = env;
+        env = call_env;
+
+        try
+        {
+            for (auto &s : func.stmt->body->statements)
+            {
+                execute(s.get());
+            }
+        }
+        catch (const ReturnSignal &ret)
+        {
+            env = prev;
+            return ret.val;
+        }
+        catch (const BreakSignal &)
+        {
+            env = prev;
+            throw std::runtime_error("Break used not in a loop");
+        }
+        catch (const ContinueSignal &)
+        {
+            env = prev;
+            throw std::runtime_error("Continue used not in a loop");
+        }
+        catch (...)
+        {
+            env = prev;
+            throw;
+        }
+        env = prev;
+        return Value{};
+    }
+    else
+    {
+        throw std::runtime_error("Not callable");
+    }
+}
 Value visitArrayExpr(const ArrayExpr *);
 Value visitIndexExpr(const IndexExpr *);
 Value visitMemberExpr(const MemberExpr *);
@@ -204,7 +262,11 @@ void Interpreter::visitForStmt(const ForStmt *stmt)
         throw;
     }
 }
-void visitFunctionStmt(const FunctionStmt *);
+void Interpreter::visitFunctionStmt(const FunctionStmt *stmt)
+{
+    auto func_env = std::make_shared<FuncEnv>(FuncEnv{stmt, env});
+    env->define(stmt->name, func_env);
+}
 void Interpreter::visitReturnStmt(const ReturnStmt *stmt)
 {
     ReturnSignal signal;
